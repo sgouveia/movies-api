@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Film Diary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <header class="sticky top-0 z-40 bg-gray-950/80 backdrop-blur border-b border-gray-800">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <button id="logo" class="text-xl font-bold tracking-tight text-amber-400 hover:text-amber-300 transition cursor-pointer">
+        Film Diary
+      </button>
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search for a film..."
+            class="bg-gray-800 border border-gray-700 rounded-full px-4 py-2 pl-10 text-sm w-56 sm:w-72 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition"
+          />
+          <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <button id="add-btn" class="bg-amber-400 text-gray-950 font-semibold text-sm px-4 py-2 rounded-full hover:bg-amber-300 transition cursor-pointer">
+          + Add Film
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+
+    <!-- HOME VIEW -->
+    <section id="home-view">
+      <div class="flex gap-2 mb-6">
+        <button id="tab-diary" class="tab-btn active px-4 py-2 rounded-full text-sm font-semibold transition cursor-pointer">Watched</button>
+        <button id="tab-watchlist" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold transition cursor-pointer">Watchlist</button>
+      </div>
+
+      <div id="diary-section">
+        <div id="empty-diary" class="hidden flex-col items-center justify-center py-16 text-center">
+          <div class="text-5xl mb-4">🎬</div>
+          <h2 class="text-xl font-semibold mb-2">No films watched yet</h2>
+          <p class="text-gray-400 mb-4">Search for a film and rate it to add it to your diary.</p>
+        </div>
+        <div id="films-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
+      </div>
+
+      <div id="watchlist-section" class="hidden">
+        <div id="empty-watchlist" class="hidden flex-col items-center justify-center py-16 text-center">
+          <div class="text-5xl mb-4">📋</div>
+          <h2 class="text-xl font-semibold mb-2">Your watchlist is empty</h2>
+          <p class="text-gray-400 mb-4">Search for a film and tap the bookmark icon to save it for later.</p>
+        </div>
+        <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH RESULTS VIEW -->
+    <section id="search-view" class="hidden">
+      <div class="flex items-center gap-3 mb-6">
+        <button id="search-back" class="text-gray-400 hover:text-white transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 id="search-heading" class="text-lg font-semibold text-gray-300">Search Results</h2>
+      </div>
+      <div id="search-loading" class="hidden text-center py-12">
+        <div class="spinner mx-auto mb-3"></div>
+        <p class="text-gray-400">Searching...</p>
+      </div>
+      <div id="search-results" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+      </div>
+      <div id="search-no-results" class="hidden text-center py-12 text-gray-400">
+        <p>No films found. Try a different search term.</p>
+      </div>
+      <div id="search-error" class="hidden text-center py-12 text-red-400">
+        <p>Something went wrong. Please try again.</p>
+      </div>
+    </section>
+
+    <!-- REVIEW / ADD FILM VIEW -->
+    <section id="review-view" class="hidden">
+      <div class="flex items-center gap-3 mb-6">
+        <button id="review-back" class="text-gray-400 hover:text-white transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 class="text-lg font-semibold text-gray-300">Add to Diary</h2>
+      </div>
+      <div class="flex flex-col md:flex-row gap-8">
+        <div class="flex-shrink-0">
+          <img id="review-poster" src="" alt="" class="w-48 rounded-lg shadow-lg object-cover" />
+        </div>
+        <div class="flex-1">
+          <h3 id="review-title" class="text-2xl font-bold mb-1"></h3>
+          <p id="review-meta" class="text-gray-400 text-sm mb-4"></p>
+          <p id="review-plot" class="text-gray-300 text-sm leading-relaxed mb-6"></p>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-400 mb-2">Your Rating</label>
+            <div id="star-rating" class="star-rating">
+              <span class="star" data-value="0.5">½</span>
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="1.5">½</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="2.5">½</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="3.5">½</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="4.5">½</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+            <span id="rating-display" class="text-amber-400 font-bold ml-2"></span>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-400 mb-2">Your Review</label>
+            <textarea id="review-text" rows="4" placeholder="What did you think of this film?" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition resize-none"></textarea>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-400 mb-2">Date Watched</label>
+            <input id="review-date" type="date" class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition" />
+          </div>
+
+          <button id="save-review-btn" class="bg-amber-400 text-gray-950 font-semibold px-6 py-2.5 rounded-full hover:bg-amber-300 transition cursor-pointer">
+            Save to Diary
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILM DETAIL VIEW -->
+    <section id="detail-view" class="hidden">
+      <div class="flex items-center gap-3 mb-6">
+        <button id="detail-back" class="text-gray-400 hover:text-white transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+      <div class="flex flex-col md:flex-row gap-8">
+        <div class="flex-shrink-0">
+          <img id="detail-poster" src="" alt="" class="w-56 rounded-lg shadow-lg object-cover" />
+        </div>
+        <div class="flex-1">
+          <h3 id="detail-title" class="text-2xl font-bold mb-1"></h3>
+          <p id="detail-meta" class="text-gray-400 text-sm mb-2"></p>
+          <div id="detail-ratings" class="flex flex-wrap gap-3 mb-4"></div>
+
+          <!-- Diary entry section (shown for watched films) -->
+          <div id="detail-diary-section" class="hidden mb-4 p-4 bg-amber-400/10 border border-amber-400/30 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-semibold text-amber-400">Your Diary Entry</h4>
+              <div class="flex gap-2">
+                <button id="edit-review-btn" class="text-xs text-amber-400 hover:text-amber-300 cursor-pointer">Edit</button>
+                <button id="delete-review-btn" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Delete</button>
+              </div>
+            </div>
+            <div id="detail-my-rating" class="text-lg font-bold mb-1"></div>
+            <p id="detail-my-review" class="text-sm text-gray-300 whitespace-pre-line"></p>
+            <p id="detail-my-date" class="text-xs text-gray-500 mt-2"></p>
+          </div>
+
+          <!-- Watchlist section (shown for watchlist items) -->
+          <div id="detail-watchlist-section" class="hidden mb-4 p-4 bg-blue-400/10 border border-blue-400/30 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-semibold text-blue-400">In your watchlist</h4>
+              <div class="flex gap-2">
+                <button id="mark-watched-btn" class="text-xs bg-blue-400 text-gray-950 px-3 py-1 rounded-full font-semibold hover:bg-blue-300 cursor-pointer">Mark as Watched</button>
+                <button id="remove-watchlist-btn" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">Remove</button>
+              </div>
+            </div>
+            <p id="detail-watchlist-date" class="text-xs text-gray-500"></p>
+          </div>
+
+          <!-- Add to watchlist/diary buttons (shown if film is in neither) -->
+          <div id="detail-add-section" class="hidden mb-4 flex gap-3">
+            <button id="detail-add-diary-btn" class="bg-amber-400 text-gray-950 font-semibold text-sm px-5 py-2 rounded-full hover:bg-amber-300 transition cursor-pointer">Rate & Review</button>
+            <button id="detail-add-watchlist-btn" class="border border-blue-400 text-blue-400 font-semibold text-sm px-5 py-2 rounded-full hover:bg-blue-400/10 transition cursor-pointer">+ Watchlist</button>
+          </div>
+
+          <p id="detail-plot" class="text-gray-300 text-sm leading-relaxed mb-4"></p>
+          <div id="detail-info" class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div id="delete-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center">
+    <div class="bg-gray-900 border border-gray-700 rounded-2xl p-6 max-w-sm mx-4 text-center">
+      <h3 id="delete-modal-title" class="text-lg font-semibold mb-2">Remove from diary?</h3>
+      <p id="delete-modal-desc" class="text-gray-400 text-sm mb-6">This will delete your rating and review for this film.</p>
+      <div class="flex gap-3 justify-center">
+        <button id="delete-cancel" class="px-5 py-2 rounded-full border border-gray-600 text-gray-300 hover:bg-gray-800 transition cursor-pointer">Cancel</button>
+        <button id="delete-confirm" class="px-5 py-2 rounded-full bg-red-500 text-white font-semibold hover:bg-red-400 transition cursor-pointer">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
