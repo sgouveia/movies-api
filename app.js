@@ -217,7 +217,7 @@ async function searchFilms(query) {
 
     container.querySelectorAll(".film-card").forEach((card) => {
       card.addEventListener("click", () => {
-        loadFilmForReview(card.dataset.id);
+        showDetail(card.dataset.id);
       });
     });
   } catch (err) {
@@ -358,7 +358,7 @@ async function showDetail(imdbID) {
   }
 
   if (!data) return;
-  if (!selectedFilm) selectedFilm = data;
+  selectedFilm = data;
 
   const poster =
     data.Poster && data.Poster !== "N/A"
